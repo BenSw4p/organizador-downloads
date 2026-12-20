@@ -55,3 +55,5 @@ else:
                 print(f"Movido: {arquivo.name} -> {categoria}")
 
     print("Organização concluída!")
+
+    input("\nAperte Enter para sair...")
