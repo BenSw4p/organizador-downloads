@@ -6,10 +6,28 @@ downloads = Path.home() / "Downloads"
 
 categorias = {
     ".exe": "Programas",
+    ".msi": "Programas",
     ".png": "Imagens",
     ".jpg": "Imagens",
+    ".jpeg": "Imagens",
     ".webp": "Imagens",
+    ".gif": "Imagens",
+    ".pdf": "Documentos",
+    ".docx": "Documentos",
+    ".txt": "Documentos",
+    ".xlsx": "Planilhas",
+    ".csv": "Planilhas",
+    ".mp4": "Vídeos",
+    ".mkv": "Vídeos",
+    ".mp3": "Áudios",
+    ".wav": "Áudios",
+    ".zip": "Compactados",
+    ".rar": "Compactados",
     ".7z": "Compactados",
+    ".py": "Código",
+    ".html": "Código",
+    ".css": "Código",
+    ".js": "Código",
 }
 
 for arquivo in downloads.iterdir():
