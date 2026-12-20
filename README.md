@@ -16,10 +16,3 @@ Como usar
 Requer Python 3.10 ou mais novo. No terminal, dentro da pasta do projeto:
 
     python organizador.py
-
-O que aprendi fazendo este projeto
-
-- Trabalhar com pastas e arquivos usando `pathlib`
-- Dicionários para mapear extensões para categorias
-- Mostrar um plano e pedir confirmação antes de alterar arquivos
-- Depurar erros de indentação
