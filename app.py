@@ -1,8 +1,34 @@
 from pathlib import Path
-import tkinter as tk
-from tkinter import messagebox
+from pathlib import Path
+from tkinter import filedialog
+import winreg
+import sys
+import customtkinter as ctk
 
-downloads = Path.home() / "Downloads"
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("green")
+
+def pasta_downloads():
+    try:
+        chave = winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders",
+        )
+        caminho, _ = winreg.QueryValueEx(
+            chave, "{374DE290-123F-4565-9164-39C4925E467B}"
+        )
+        return Path(caminho)
+    except OSError:
+        return Path.home() / "Downloads"
+
+downloads = pasta_downloads()
+
+def escolher_pasta():
+    global downloads
+    escolhida = filedialog.askdirectory(title="Escolha a pasta para organizar")
+    if escolhida:
+        downloads = Path(escolhida)
+        mostrar(f"Pasta escolhida: {downloads}")
 
 categorias = {
     ".exe": "Programas", ".msi": "Programas",
@@ -18,12 +44,12 @@ categorias = {
 
 
 def mostrar(texto):
-    caixa.insert(tk.END, texto + "\n")
-    caixa.see(tk.END)
+    caixa.insert("end", texto + "\n")
+    caixa.see("end")
 
 
 def listar():
-    caixa.delete("1.0", tk.END)
+    caixa.delete("1.0", "end")
     arquivos = [a for a in downloads.iterdir() if a.is_file()]
     if not arquivos:
         mostrar("Nenhum arquivo solto na Downloads. Tudo organizado!")
@@ -32,9 +58,42 @@ def listar():
         categoria = categorias.get(arquivo.suffix.lower(), "Outros")
         mostrar(f"{arquivo.name} -> {categoria}")
 
+def confirmar():
+    resultado = {"valor": False}
+
+    dialogo = ctk.CTkToplevel(janela)
+    dialogo.title("Confirmar")
+    dialogo.geometry("380x190")
+    dialogo.resizable(False, False)
+    dialogo.transient(janela)
+    dialogo.grab_set()
+
+    ctk.CTkLabel(
+        dialogo,
+        text="Mover os arquivos para as pastas?",
+        font=("Segoe UI", 16, "bold"),
+    ).pack(pady=(28, 8))
+
+    ctk.CTkLabel(dialogo, text="Nada será apagado.").pack(pady=(0, 20))
+
+    def responder(valor):
+        resultado["valor"] = valor
+        dialogo.destroy()
+
+    botoes = ctk.CTkFrame(dialogo, fg_color="transparent")
+    botoes.pack()
+
+    ctk.CTkButton(botoes, text="Sim, organizar", width=140, height=38,
+                  command=lambda: responder(True)).pack(side="left", padx=6)
+    ctk.CTkButton(botoes, text="Não", width=100, height=38,
+                  fg_color="gray40", hover_color="gray30",
+                  command=lambda: responder(False)).pack(side="left", padx=6)
+
+    janela.wait_window(dialogo)
+    return resultado["valor"]
 
 def organizar():
-    if not messagebox.askyesno("Confirmar", "Mover os arquivos para as pastas?"):
+    if not confirmar():
         mostrar("Cancelado, nada foi movido.")
         return
     for arquivo in list(downloads.iterdir()):
@@ -49,18 +108,29 @@ def organizar():
                 mostrar(f"Movido: {arquivo.name} -> {categoria}")
     mostrar("Organização concluída!")
 
+def caminho_recurso(nome):
+    base = getattr(sys, "_MEIPASS", Path(__file__).parent)
+    return Path(base) / nome
 
-janela = tk.Tk()
+janela = ctk.CTk()
 janela.title("Organizador de Downloads")
-janela.geometry("640x480")
+janela.geometry("680x520")
+janela.iconbitmap(caminho_recurso("icone.ico"))
 
-caixa = tk.Text(janela)
-caixa.pack(fill="both", expand=True, padx=10, pady=10)
+titulo = ctk.CTkLabel(janela, text="Organizador de Downloads", font=("Segoe UI", 22, "bold"))
+titulo.pack(pady=(16, 4))
 
-botoes = tk.Frame(janela)
-botoes.pack(pady=(0, 10))
+subtitulo = ctk.CTkLabel(janela, text="Lista, categoriza e move com a sua confirmação. Não apaga nada.")
+subtitulo.pack(pady=(0, 12))
 
-tk.Button(botoes, text="Listar arquivos", command=listar).pack(side="left", padx=5)
-tk.Button(botoes, text="Organizar", command=organizar).pack(side="left", padx=5)
+caixa = ctk.CTkTextbox(janela, font=("Consolas", 13))
+caixa.pack(fill="both", expand=True, padx=16, pady=(0, 12))
+
+botoes = ctk.CTkFrame(janela, fg_color="transparent")
+botoes.pack(pady=(0, 16))
+
+ctk.CTkButton(botoes, text="Listar arquivos", command=listar, width=160, height=38).grid(row=0, column=0, padx=6)
+ctk.CTkButton(botoes, text="Organizar", command=organizar, width=160, height=38).grid(row=0, column=1, padx=6)
+ctk.CTkButton(botoes, text="Escolher pasta", command=escolher_pasta, width=160, height=38).grid(row=0, column=2, padx=6)
 
 janela.mainloop()

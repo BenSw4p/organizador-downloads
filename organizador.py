@@ -1,8 +1,20 @@
-# Organizador de Downloads - projeto do Benjamin
-# Etapa 1: listar os arquivos e mostrar a extensao de cada um
+import winreg
 from pathlib import Path
 
-downloads = Path.home() / "Downloads"
+def pasta_downloads():
+    try:
+        chave = winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders",
+        )
+        caminho, _ = winreg.QueryValueEx(
+            chave, "{374DE290-123F-4565-9164-39C4925E467B}"
+        )
+        return Path(caminho)
+    except OSError:
+        return Path.home() / "Downloads"
+
+downloads = pasta_downloads()
 
 categorias = {
     ".exe": "Programas",
